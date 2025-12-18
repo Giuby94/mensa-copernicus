@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensa Copernicus</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const Download = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>;
+        const Plus = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>;
+        const Trash2 = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>;
+        const Calculator = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="14" x2="8" y2="18"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="8" y1="10" x2="16" y2="10"/></svg>;
+        const Users = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+        const Clock = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+        const Euro = ({ size }) => <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/></svg>;
+
+        const App = () => {
+          const [activeTab, setActiveTab] = useState('riepilogo');
+          const [weekStart, setWeekStart] = useState(new Date().toISOString().split('T')[0]);
+          
+          const [spese, setSpese] = useState([
+            { id: 1, data: new Date().toISOString().split('T')[0], descrizione: '', fornitore: '', importo: '', documentazione: '' }
+          ]);
+          
+          const [merceSpeciale, setMerceSpeciale] = useState([
+            { id: 1, data: new Date().toISOString().split('T')[0], descrizione: '', quantita: '', valore: '', note: '' }
+          ]);
+          
+          const [produzione, setProduzione] = useState([
+            { id: 1, data: new Date().toISOString().split('T')[0], oraInizio: '', oraFine: '', totaleOre: '' }
+          ]);
+          
+          const [presenza, setPresenza] = useState([
+            { id: 1, data: new Date().toISOString().split('T')[0], oraInizio: '', oraFine: '', totaleOre: '' }
+          ]);
+          
+          const [partecipanti, setPartecipanti] = useState([
+            { id: 1, data: new Date().toISOString().split('T')[0], colazione: '', pranzo: '', cena: '', totale: '' }
+          ]);
+
+          const totali = useMemo(() => {
+            const totaleSpese = spese.reduce((sum, s) => sum + (parseFloat(s.importo) || 0), 0);
+            const totaleMerceSpeciale = merceSpeciale.reduce((sum, m) => sum + (parseFloat(m.valore) || 0), 0);
+            const totaleOreProduzione = produzione.reduce((sum, p) => sum + (parseFloat(p.totaleOre) || 0), 0);
+            const totaleOrePresenza = presenza.reduce((sum, p) => sum + (parseFloat(p.totaleOre) || 0), 0);
+            const totalePartecipanti = partecipanti.reduce((sum, p) => sum + (parseFloat(p.totale) || 0), 0);
+            
+            return {
+              spese: totaleSpese,
+              merceSpeciale: totaleMerceSpeciale,
+              oreProduzione: totaleOreProduzione,
+              orePresenza: totaleOrePresenza,
+              partecipanti: totalePartecipanti
+            };
+          }, [spese, merceSpeciale, produzione, presenza, partecipanti]);
+
+          const calcolaOre = (oraInizio, oraFine) => {
+            if (!oraInizio || !oraFine) return '';
+            const [h1, m1] = oraInizio.split(':').map(Number);
+            const [h2, m2] = oraFine.split(':').map(Number);
+            const minuti = (h2 * 60 + m2) - (h1 * 60 + m1);
+            const ore = (minuti / 60).toFixed(2);
+            return ore > 0 ? ore : '';
+          };
+
+          const aggiungiRiga = (setter, baseObj) => {
+            setter(prev => [...prev, { ...baseObj, id: Date.now() }]);
+          };
+
+          const rimuoviRiga = (setter, id) => {
+            setter(prev => prev.filter(item => item.id !== id));
+          };
+
+          const aggiornaRiga = (setter, id, campo, valore) => {
+            setter(prev => prev.map(item => {
+              if (item.id === id) {
+                const updated = { ...item, [campo]: valore };
+                
+                if ((campo === 'oraInizio' || campo === 'oraFine') && updated.oraInizio && updated.oraFine) {
+                  updated.totaleOre = calcolaOre(updated.oraInizio, updated.oraFine);
+                }
+                
+                if (campo === 'colazione' || campo === 'pranzo' || campo === 'cena') {
+                  const col = parseFloat(updated.colazione) || 0;
+                  const pra = parseFloat(updated.pranzo) || 0;
+                  const cen = parseFloat(updated.cena) || 0;
+                  updated.totale = (col + pra + cen).toString();
+                }
+                
+                return updated;
+              }
+              return item;
+            }));
+          };
+
+          const esportaCSV = () => {
+            let csv = "RAPPORTO SETTIMANALE MENSA COPERNICUS\n";
+            csv += `Settimana dal: ${weekStart}\n\n`;
+            
+            csv += "RIEPILOGO\n";
+            csv += `Totale Spese,€${totali.spese.toFixed(2)}\n`;
+            csv += `Totale Merce Speciale,€${totali.merceSpeciale.toFixed(2)}\n`;
+            csv += `Ore Produzione,${totali.oreProduzione.toFixed(2)}\n`;
+            csv += `Ore Presenza,${totali.orePresenza.toFixed(2)}\n`;
+            csv += `Partecipanti,${totali.partecipanti}\n\n`;
+            
+            csv += "SPESE E ACQUISTI\n";
+            csv += "Data,Descrizione,Fornitore,Importo,Documentazione\n";
+            spese.forEach(s => csv += `${s.data},${s.descrizione},${s.fornitore},${s.importo},${s.documentazione}\n`);
+            
+            csv += "\nMERCE SPECIALE\n";
+            csv += "Data,Descrizione,Quantità,Valore,Note\n";
+            merceSpeciale.forEach(m => csv += `${m.data},${m.descrizione},${m.quantita},${m.valore},${m.note}\n`);
+            
+            csv += "\nPRODUZIONE\n";
+            csv += "Data,Ora Inizio,Ora Fine,Totale Ore\n";
+            produzione.forEach(p => csv += `${p.data},${p.oraInizio},${p.oraFine},${p.totaleOre}\n`);
+            
+            csv += "\nPRESENZA\n";
+            csv += "Data,Ora Inizio,Ora Fine,Totale Ore\n";
+            presenza.forEach(p => csv += `${p.data},${p.oraInizio},${p.oraFine},${p.totaleOre}\n`);
+            
+            csv += "\nPARTECIPAZIONE\n";
+            csv += "Data,Colazione,Pranzo,Cena,Totale\n";
+            partecipanti.forEach(p => csv += `${p.data},${p.colazione},${p.pranzo},${p.cena},${p.totale}\n`);
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Mensa_${weekStart}.csv`;
+            link.click();
+          };
+
+          const tabs = [
+            { id: 'riepilogo', label: 'Riepilogo', icon: Calculator },
+            { id: 'spese', label: 'Spese', icon: Euro },
+            { id: 'merce', label: 'Merce Speciale', icon: Euro },
+            { id: 'produzione', label: 'Produzione', icon: Clock },
+            { id: 'presenza', label: 'Presenza', icon: Clock },
+            { id: 'partecipanti', label: 'Partecipanti', icon: Users }
+          ];
+
+          const renderTable = (data, setter, columns, baseObj) => (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead className="bg-gray-100">
+                  <tr>
+                    {columns.map(col => (
+                      <th key={col.key} className="px-4 py-2 text-left text-sm font-semibold border">{col.label}</th>
+                    ))}
+                    <th className="px-4 py-2 text-left text-sm font-semibold border">Azioni</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.map(row => (
+                    <tr key={row.id} className="hover:bg-gray-50">
+                      {columns.map(col => (
+                        <td key={col.key} className="px-4 py-2 border">
+                          <input
+                            type={col.type || 'text'}
+                            step={col.step}
+                            value={row[col.key]}
+                            onChange={(e) => aggiornaRiga(setter, row.id, col.key, e.target.value)}
+                            placeholder={col.placeholder}
+                            readOnly={col.readonly}
+                            className={`w-full px-2 py-1 border rounded ${col.readonly ? 'bg-gray-100' : ''}`}
+                          />
+                        </td>
+                      ))}
+                      <td className="px-4 py-2 border text-center">
+                        <button onClick={() => rimuoviRiga(setter, row.id)} className="text-red-600 hover:text-red-800">
+                          <Trash2 size={18} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <button
+                onClick={() => aggiungiRiga(setter, baseObj)}
+                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 flex items-center gap-2"
+              >
+                <Plus size={18} />
+                Aggiungi Riga
+              </button>
+            </div>
+          );
+
+          return (
+            <div className="min-h-screen bg-gray-50 p-4">
+              <div className="max-w-7xl mx-auto">
+                <div className="bg-white rounded-lg shadow p-6 mb-4">
+                  <h1 className="text-3xl font-bold text-gray-800 mb-4">Sistema Controllo Mensa Copernicus</h1>
+                  <div className="flex gap-4 items-center flex-wrap">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Settimana dal:</label>
+                      <input
+                        type="date"
+                        value={weekStart}
+                        onChange={(e) => setWeekStart(e.target.value)}
+                        className="px-3 py-2 border rounded"
+                      />
+                    </div>
+                    <button
+                      onClick={esportaCSV}
+                      className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 flex items-center gap-2"
+                    >
+                      <Download size={20} />
+                      Esporta CSV
+                    </button>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-lg shadow mb-4">
+                  <div className="flex overflow-x-auto border-b">
+                    {tabs.map(tab => {
+                      const Icon = tab.icon;
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`flex items-center gap-2 px-4 py-3 font-medium whitespace-nowrap ${
+                            activeTab === tab.id ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-600'
+                          }`}
+                        >
+                          <Icon size={18} />
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-lg shadow p-6">
+                  {activeTab === 'riepilogo' && (
+                    <div>
+                      <h2 className="text-2xl font-bold mb-6">Riepilogo Settimanale</h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="bg-blue-50 p-4 rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Euro size={24} className="text-blue-600" />
+                            <h3 className="font-semibold">Spese e Acquisti</h3>
+                          </div>
+                          <p className="text-2xl font-bold text-blue-600">€{totali.spese.toFixed(2)}</p>
+                        </div>
+                        <div className="bg-purple-50 p-4 rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Euro size={24} className="text-purple-600" />
+                            <h3 className="font-semibold">Merce Speciale</h3>
+                          </div>
+                          <p className="text-2xl font-bold text-purple-600">€{totali.merceSpeciale.toFixed(2)}</p>
+                        </div>
+                        <div className="bg-green-50 p-4 rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Clock size={24} className="text-green-600" />
+                            <h3 className="font-semibold">Ore Produzione</h3>
+                          </div>
+                          <p className="text-2xl font-bold text-green-600">{totali.oreProduzione.toFixed(2)} h</p>
+                        </div>
+                        <div className="bg-orange-50 p-4 rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Clock size={24} className="text-orange-600" />
+                            <h3 className="font-semibold">Ore Presenza</h3>
+                          </div>
+                          <p className="text-2xl font-bold text-orange-600">{totali.orePresenza.toFixed(2)} h</p>
+                        </div>
+                        <div className="bg-pink-50 p-4 rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Users size={24} className="text-pink-600" />
+                            <h3 className="font-semibold">Totale Partecipanti</h3>
+                          </div>
+                          <p className="text-2xl font-bold text-pink-600">{totali.partecipanti}</p>
+                        </div>
+                        <div className="bg-indigo-50 p-4 rounded-lg">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Calculator size={24} className="text-indigo-600" />
+                            <h3 className="font-semibold">Costo per Partecipante</h3>
+                          </div>
+                          <p className="text-2xl font-bold text-indigo-600">
+                            €{totali.partecipanti > 0 ? ((totali.spese + totali.merceSpeciale) / totali.partecipanti).toFixed(2) : '0.00'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeTab === 'spese' && (
+                    <div>
+                      <h2 className="text-2xl font-bold mb-4">Spese e Acquisti</h2>
+                      {renderTable(spese, setSpese, [
+                        { key: 'data', label: 'Data', type: 'date' },
+                        { key: 'descrizione', label: 'Descrizione', placeholder: 'Es: Frutta e verdura' },
+                        { key: 'fornitore', label: 'Fornitore', placeholder: 'Es: Mercato Locale' },
+                        { key: 'importo', label: 'Importo (€)', type: 'number', step: '0.01', placeholder: '0.00' },
+                        { key: 'documentazione', label: 'Documentazione', placeholder: 'Es: Fattura #123' }
+                      ], { data: weekStart, descrizione: '', fornitore: '', importo: '', documentazione: '' })}
+                    </div>
+                  )}
+
+                  {activeTab === 'merce' && (
+                    <div>
+                      <h2 className="text-2xl font-bold mb-4">Merce Speciale</h2>
+                      {renderTable(merceSpeciale, setMerceSpeciale, [
+                        { key: 'data', label: 'Data', type: 'date' },
+                        { key: 'descrizione', label: 'Descrizione', placeholder: 'Es: Tartufo bianco' },
+                        { key: 'quantita', label: 'Quantità', placeholder: 'Es: 500g' },
+                        { key: 'valore', label: 'Valore (€)', type: 'number', step: '0.01', placeholder: '0.00' },
+                        { key: 'note', label: 'Note' }
+                      ], { data: weekStart, descrizione: '', quantita: '', valore: '', note: '' })}
+                    </div>
+                  )}
+
+                  {activeTab === 'produzione' && (
+                    <div>
+                      <h2 className="text-2xl font-bold mb-4">Produzione Mensa</h2>
+                      {renderTable(produzione, setProduzione, [
+                        { key: 'data', label: 'Data', type: 'date' },
+                        { key: 'oraInizio', label: 'Ora Inizio', type: 'time' },
+                        { key: 'oraFine', label: 'Ora Fine', type: 'time' },
+                        { key: 'totaleOre', label: 'Totale Ore', readonly: true, placeholder: 'Auto' }
+                      ], { data: weekStart, oraInizio: '', oraFine: '', totaleOre: '' })}
+                    </div>
+                  )}
+
+                  {activeTab === 'presenza' && (
+                    <div>
+                      <h2 className="text-2xl font-bold mb-4">Presenza Personale</h2>
+                      {renderTable(presenza, setPresenza, [
+                        { key: 'data', label: 'Data', type: 'date' },
+                        { key: 'oraInizio', label: 'Ora Inizio', type: 'time' },
+                        { key: 'oraFine', label: 'Ora Fine', type: 'time' },
+                        { key: 'totaleOre', label: 'Totale Ore', readonly: true, placeholder: 'Auto' }
+                      ], { data: weekStart, oraInizio: '', oraFine: '', totaleOre: '' })}
+                    </div>
+                  )}
+
+                  {activeTab === 'partecipanti' && (
+                    <div>
+                      <h2 className="text-2xl font-bold mb-4">Partecipazione Mensa</h2>
+                      {renderTable(partecipanti, setPartecipanti, [
+                        { key: 'data', label: 'Data', type: 'date' },
+                        { key: 'colazione', label: 'Colazione', type: 'number', placeholder: '0' },
+                        { key: 'pranzo', label: 'Pranzo', type: 'number', placeholder: '0' },
+                        { key: 'cena', label: 'Cena', type: 'number', placeholder: '0' },
+                        { key: 'totale', label: 'Totale Giorno', readonly: true, placeholder: 'Auto' }
+                      ], { data: weekStart, colazione: '', pranzo: '', cena: '', totale: '' })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
